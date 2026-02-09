@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {
+    "express": "https://esm.sh/express",
+    "axios": "https://esm.sh/axios"
+  }
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vault | Digital Footprint Index</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&amp;family=Playfair+Display:ital,wght@1,600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg: #050505;
+            --sidebar: #0d0d0d;
+            --accent: #c5a059; /* Gold */
+            --accent-glow: rgba(197, 160, 89, 0.2);
+            --card-bg: #111111;
+            --text-main: #ffffff;
+            --text-dim: #888888;
+            --border: #222222;
+            --success: #00ff88;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-weight: 900;
+            letter-spacing: 4px;
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+        }
+        .logo span { color: var(--accent); }
+
+        .nav-menu { list-style: none; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            color: var(--text-dim);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .nav-item i { margin-right: 15px; width: 20px; text-align: center; }
+        .nav-item:hover, .nav-item.active {
+            background: var(--card-bg);
+            color: var(--accent);
+            box-shadow: inset 4px 0 0 var(--accent);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 3rem;
+        }
+
+        header { margin-bottom: 3rem; }
+        header h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-style: italic; margin-bottom: 0.5rem; }
+        header p { color: var(--text-dim); font-weight: 300; }
+
+        /* --- INTEL CONTROLS --- */
+        .intel-bar {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            align-items: center;
+        }
+
+        .search-container {
+            flex: 1;
+            background: var(--sidebar);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        .search-container i { color: var(--accent); margin-right: 12px; }
+        .search-container input {
+            background: transparent;
+            border: none;
+            color: white;
+            outline: none;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .filter-group { display: flex; gap: 0.8rem; }
+        .filter-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .filter-btn.active { background: var(--accent); color: black; border-color: var(--accent); font-weight: 700; }
+
+        /* --- RESOURCE GRID --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 20px;
+            transition: 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { border-color: var(--accent); transform: translateY(-5px); }
+        .card::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--accent); opacity: 0; transition: 0.3s;
+        }
+        .card:hover::before { opacity: 1; }
+
+        .card-icon { font-size: 2rem; color: var(--accent); margin-bottom: 1.5rem; }
+        .card h3 { margin-bottom: 0.8rem; letter-spacing: 1px; }
+        .card p { color: var(--text-dim); font-size: 0.85rem; line-height: 1.6; margin-bottom: 1.5rem; }
+
+        .btn-action {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+        .btn-action:hover { background: var(--accent); color: black; }
+
+        /* --- FEED SECTION --- */
+        .feed-box {
+            background: var(--sidebar);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .status-pulse { color: var(--success); font-size: 0.7rem; font-weight: 900; animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .feed-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1.2rem;
+            border-bottom: 1px solid var(--border);
+            transition: 0.2s;
+        }
+        .feed-item:last-child { border-bottom: none; }
+        .feed-item:hover { background: rgba(255,255,255,0.02); }
+
+        .tag {
+            font-size: 0.6rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .timestamp { color: var(--text-dim); font-size: 0.75rem; }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; padding: 2rem 0; align-items: center; }
+            .sidebar span, .logo span, .logo { display: none; }
+            .nav-item i { margin-right: 0; font-size: 1.2rem; }
+            .main-content { margin-left: 80px; padding: 1.5rem; }
+            .intel-bar { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+
+
+
+    <aside class="sidebar">
+        <div class="logo">VAULT<span>30</span></div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active"><i class="fas fa-terminal"></i> <span>Console</span></a>
+            <a href="#" class="nav-item"><i class="fas fa-user-shield"></i> <span>Public Records</span></a>
+            <a href="#" class="nav-item"><i class="fas fa-share-nodes"></i> <span>Social Matrix</span></a>
+            <a href="#" class="nav-item"><i class="fas fa-key"></i> <span>Access Keys</span></a>
+            <a href="#" class="nav-item"><i class="fas fa-gear"></i> <span>Settings</span></a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <h1>Sapphic Secrets <span style="color:var(--accent)">Vault</span></h1>
+            <p>Master Directory: All verified digital assets and public web archives.</p>
+        </header>
+
+        <div class="intel-bar">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Scan records, handles, or metadata...">
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active" onclick="filterData('all', this)">All Nodes</button>
+                <button class="filter-btn" onclick="filterData('social', this)">Social</button>
+                <button class="filter-btn" onclick="filterData('record', this)">Records</button>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card" data-type="social">
+                <i class="fas fa-heart card-icon"></i>
+                <h3>Fansly Portal</h3>
+                <p>Exclusive 30+ Married Sapphic content. Verified community access only.</p>
+                <a href="#" class="btn-action">Enter Suite</a>
+            </div>
+            <div class="card" data-type="social">
+                <i class="fab fa-twitter card-icon"></i>
+                <h3>X / Twitter</h3>
+                <p>Real-time community updates, polls, and public interactions.</p>
+                <a href="#" class="btn-action">View Feed</a>
+            </div>
+            <div class="card" data-type="record">
+                <i class="fas fa-fingerprint card-icon"></i>
+                <h3>Digital Archive</h3>
+                <p>Historical web snapshots and indexed public mentions.</p>
+                <a href="#" class="btn-action">Browse History</a>
+            </div>
+        </div>
+
+        <section class="feed-box">
+            <div class="feed-header">
+                <h2>Intelligence Stream</h2>
+                <span class="status-pulse">● LIVE CRAWLER ACTIVE</span>
+            </div>
+            <div id="feedList">
+                </div>
+        </section>
+    </main>
+
+    <script>
+        // DATA MODEL
+        const intelData = [
+            { type: 'social', title: 'Fansly Update', detail: 'New private media uploaded to [The Sanctuary]', time: '3m ago' },
+            { type: 'record', title: 'SSL Renewal', detail: 'Security certificate verified for vault-access.net', time: '1h ago' },
+            { type: 'social', title: 'Twitter Interaction', detail: '34 new mentions in #SapphicCreators', time: '4h ago' },
+            { type: 'record', title: 'Registry Sync', detail: 'Public business filing confirmed (Active Status)', time: '12h ago' },
+            { type: 'social', title: 'Linktree Link', detail: 'New backup domain added to bio aggregator', time: '1d ago' },
+            { type: 'record', title: 'Web Index', detail: 'Search engine crawler successfully mapped 12 new pages', time: '2d ago' }
+        ];
+
+        // RENDER FUNCTION
+        function renderFeed(filter = 'all') {
+            const list = document.getElementById('feedList');
+            list.innerHTML = '';
+
+            const filtered = filter === 'all' 
+                ? intelData 
+                : intelData.filter(item => item.type === filter);
+
+            filtered.forEach(item => {
+                const itemHTML = `
+                    <div class="feed-item">
+                        <div>
+                            <span class="tag">${item.type}</span>
+                            <strong>${item.title}</strong>
+                            <p style="color:var(--text-dim); font-size: 0.8rem; margin-top: 5px;">${item.detail}</p>
+                        </div>
+                        <span class="timestamp">${item.time}</span>
+                    </div>
+                `;
+                list.insertAdjacentHTML('beforeend', itemHTML);
+            });
+        }
+
+        // FILTER LOGIC
+        function filterData(type, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderFeed(type);
+
+            // Filter the cards too
+            document.querySelectorAll('.card').forEach(card => {
+                if (type === 'all' || card.getAttribute('data-type') === type) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // SEARCH LOGIC
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.feed-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(term) ? 'flex' : 'none';
+            });
+        });
+
+        // INIT
+        window.onload = () => renderFeed('all');
+    </script>
+
+
+
+<script src="./script.js" type="module"></script></body></html>
